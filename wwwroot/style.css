@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: -120px;
+  width: calc(100% + 120px);
+  height: 100%;
+  z-index: -1;
+  background-color: #2fa84f;
+  background-image: linear-gradient(
+    135deg,
+    #4cff6a 25%,
+    #2fa84f 25%,
+    #2fa84f 50%,
+    #4cff6a 50%,
+    #4cff6a 75%,
+    #2fa84f 75%
+  );
+  background-size: 120px 120px;
+  will-change: transform;
+  animation: slide 3s linear infinite;
+}
+@keyframes slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(120px);
+  }
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: none;
+}
+
+#game {
+  position: relative;
+  z-index: 1;
+}
