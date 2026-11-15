@@ -2,8 +2,11 @@ function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function onCellClick(i, cell) {
+async function onCellClick(i, cell) {
   console.log("clicked tile", i);
+  const res = await fetch(`/api/click/${i}`, { method: "POST" });
+  const symbol = await res.text();
+  cell.textContent = symbol;
 }
 
 const stripeThickness = 200;
@@ -32,3 +35,5 @@ for (let i = 0; i < 9; i++) {
   cell.addEventListener("click", () => onCellClick(i, cell));
   gameWindow.appendChild(cell);
 }
+
+fetch("/api/reset", { method: "POST" });
