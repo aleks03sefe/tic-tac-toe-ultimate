@@ -5,8 +5,13 @@ function randomInt(min, max) {
 async function onCellClick(i, cell) {
   console.log("clicked tile", i);
   const res = await fetch(`/api/click/${i}`, { method: "POST" });
-  const symbol = await res.text();
-  cell.textContent = symbol;
+  const data = await res.json();
+  cell.textContent = data.symbol ?? "";
+
+  if (data.winner) {
+    document.querySelector("#messageText").textContent = data.winner + " wins!";
+    document.querySelector("#message").classList.add("show");
+  }
 }
 
 const stripeThickness = 200;
@@ -35,5 +40,9 @@ for (let i = 0; i < 9; i++) {
   cell.addEventListener("click", () => onCellClick(i, cell));
   gameWindow.appendChild(cell);
 }
+
+document.querySelector("#playAgain").addEventListener("click", () => {
+  location.reload();
+})
 
 fetch("/api/reset", { method: "POST" });
