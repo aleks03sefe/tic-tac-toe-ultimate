@@ -30,7 +30,7 @@ body::before {
   }
 }
 
-.boardWrapper{
+.boardWrapper {
   position: relative;
   width: 570px;
   height: 570px;
@@ -51,11 +51,11 @@ body::before {
   font-size: 60px;
 }
 
-#message.show{
+#message.show {
   display: flex;
 }
 
-#playAgain{
+#playAgain {
   font-size: 28px;
   padding: 10px 28px;
   border: none;
@@ -70,6 +70,8 @@ body::before {
   height: 570px;
   border-radius: 20px;
   border: 8px solid black;
+
+  position: relative;
 
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -88,4 +90,36 @@ body::before {
   font-size: 50px;
   cursor: pointer;
   border: 2px solid black;
+}
+
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: rgb(164, 164, 164);
+  border-radius: 12px;
+}
+
+.overlay h1 {
+margin: 0;
+font-size: 2.5rem;
+}
+
+.choices {
+  display: flex;
+  gap: 24px;
+}
+
+.choices button {
+  width: 120px;
+  height: 120px;
+  font-size: 4rem;
+  border-radius: 16px;
+  cursor: pointer;
 }

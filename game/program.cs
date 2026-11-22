@@ -10,14 +10,23 @@ string? winner = null;
 int turns = 0;
 
 
+app.MapPost("/first/{goesfirst:int}", (int goesFirst) =>
+{
+    if (goesFirst != 0 && goesFirst != 1) return Results.BadRequest();
+
+    turns = goesFirst;
+    return Results.Ok();
+});
+
 app.MapPost("api/click/{cell:int}", (int cell) =>
 {
 
     string symbol = turns % 2 == 0 ? "X" : "O";
 
     if (grid[cell] != null || winner != null)
-        return Results.Json(new { symbol, winner });
-
+    {
+        return Results.Json(new { symbol = grid[cell], winner });
+    }
 
     grid[cell] = symbol;
 

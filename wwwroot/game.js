@@ -14,6 +14,26 @@ async function onCellClick(i, cell) {
   }
 }
 
+function showFirstPicker() {
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `
+  <h1>Who goes first?</h1>
+  <div class="choices">
+  <button data-goesfirst="0">X</button>
+  <button data-goesfirst="1">O</button>
+  </div>
+  `;
+  gameWindow.appendChild(overlay);
+
+  overlay.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`/first/${btn.dataset.goesfirst}`, { method: "POST" });
+      overlay.remove();
+    });
+  });
+}
+
 const stripeThickness = 200;
 document.documentElement.style.setProperty("--stripe", stripeThickness + "px");
 
@@ -32,7 +52,10 @@ switch (randomInt(1, 3)) {
     break;
 }
 
+
 const gameWindow = document.querySelector(".gameWindow");
+
+showFirstPicker();
 
 for (let i = 0; i < 9; i++) {
   const cell = document.createElement("div");
@@ -41,8 +64,9 @@ for (let i = 0; i < 9; i++) {
   gameWindow.appendChild(cell);
 }
 
+
 document.querySelector("#playAgain").addEventListener("click", () => {
   location.reload();
-})
+});
 
 fetch("/api/reset", { method: "POST" });
