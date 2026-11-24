@@ -2,8 +2,9 @@ function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+const gameWindow = document.querySelector(".gameWindow");
+
 async function onCellClick(i, cell) {
-  console.log("clicked tile", i);
   const res = await fetch(`/api/click/${i}`, { method: "POST" });
   const data = await res.json();
   cell.textContent = data.symbol ?? "";
@@ -18,44 +19,44 @@ function showFirstPicker() {
   const overlay = document.createElement("div");
   overlay.className = "overlay";
   overlay.innerHTML = `
-  <h1>Who goes first?</h1>
-  <div class="choices">
-  <button data-goesfirst="0">X</button>
-  <button data-goesfirst="1">O</button>
-  </div>
-  `;
+    <h1>Who goes first?</h1>
+    <div class="choices">
+      <button data-goesfirst="0">X</button>
+      <button data-goesfirst="1">O</button>
+    </div>`;
   gameWindow.appendChild(overlay);
 
   overlay.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      await fetch(`/first/${btn.dataset.goesfirst}`, { method: "POST" });
-      overlay.remove();
+      const res = await fetch(`/first/${btn.dataset.goesfirst}`, { method: "POST" });
+      if (res.ok) overlay.remove();
     });
   });
 }
 
-const stripeThickness = 200;
-document.documentElement.style.setProperty("--stripe", stripeThickness + "px");
-
-switch (randomInt(1, 3)) {
-  case 1:
-    document.documentElement.style.setProperty("--stripeBright", "#4cff6a");
-    document.documentElement.style.setProperty("--stripeDark", "#2fa84f");
-    break;
-  case 2:
-    document.documentElement.style.setProperty("--stripeBright", "#b44cff");
-    document.documentElement.style.setProperty("--stripeDark", "#7a2fa8");
-    break;
-  case 3:
-    document.documentElement.style.setProperty("--stripeBright", "#4c9aff");
-    document.documentElement.style.setProperty("--stripeDark", "#2f5fa8");
-    break;
+function pickColors() {
+  const palettes = [
+    ["#4cff6a", "#2fa84f"],
+    ["#b44cff", "#7a2fa8"],
+    ["#4c9aff", "#2f5fa8"],
+  ];
+  const [bright, dark] = palettes[randomInt(0, palettes.length - 1)];
+  const root = document.documentElement.style;
+  root.setProperty("--stripeBright", bright);
+  root.setProperty("--stripeDark", dark);
 }
 
+async function startRound() {
+  await fetch("/api/reset", { method: "POST" });
+  document.querySelectorAll(".cell").forEach((c) => (c.textContent = ""));
+  document.querySelector("#message").classList.remove("show");
+  pickColors();
+  showFirstPicker();
+}
 
-const gameWindow = document.querySelector(".gameWindow");
-
-showFirstPicker();
+// one-time setup
+const stripeThickness = 200;
+document.documentElement.style.setProperty("--stripe", stripeThickness + "px");
 
 for (let i = 0; i < 9; i++) {
   const cell = document.createElement("div");
@@ -64,9 +65,6 @@ for (let i = 0; i < 9; i++) {
   gameWindow.appendChild(cell);
 }
 
+document.querySelector("#playAgain").addEventListener("click", startRound);
 
-document.querySelector("#playAgain").addEventListener("click", () => {
-  location.reload();
-});
-
-fetch("/api/reset", { method: "POST" });
+startRound();
