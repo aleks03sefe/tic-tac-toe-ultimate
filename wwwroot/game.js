@@ -10,9 +10,29 @@ async function onCellClick(i, cell) {
   cell.textContent = data.symbol ?? "";
 
   if (data.winner) {
-    document.querySelector("#messageText").textContent = data.winner + " wins!";
-    document.querySelector("#message").classList.add("show");
+    showWinner(data.winner);
   }
+}
+
+function showWinner(winner) {
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `
+    <h1>${winner} wins!</h1>
+    <div class="choices">
+    <button class="choices">Play again?</button>
+    </div>`;
+
+  gameWindow.appendChild(overlay);
+
+  overlay.querySelectorAll("button").forEach((btn) => {
+    btn.style.width = "180px";
+    btn.style.height = "60px";
+    btn.style.fontSize = "2rem";
+    
+  });
+
+  overlay.querySelector(".choices").addEventListener("click", startRound);
 }
 
 function showFirstPicker() {
@@ -27,8 +47,17 @@ function showFirstPicker() {
   gameWindow.appendChild(overlay);
 
   overlay.querySelectorAll("button").forEach((btn) => {
+    btn.style.width = "120px";
+    btn.style.height = "120px";
+    btn.style.fontSize = "5rem";
+    
+  });
+
+  overlay.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const res = await fetch(`/first/${btn.dataset.goesfirst}`, { method: "POST" });
+      const res = await fetch(`/first/${btn.dataset.goesfirst}`, {
+        method: "POST",
+      });
       if (res.ok) overlay.remove();
     });
   });
@@ -46,25 +75,28 @@ function pickColors() {
   root.setProperty("--stripeDark", dark);
 }
 
+function buildBoard() {
+  document.querySelectorAll(".cell").forEach((c) => c.remove());
+
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.addEventListener("click", () => onCellClick(i, cell));
+    gameWindow.appendChild(cell);
+  }
+}
+
 async function startRound() {
   await fetch("/api/reset", { method: "POST" });
-  document.querySelectorAll(".cell").forEach((c) => (c.textContent = ""));
-  document.querySelector("#message").classList.remove("show");
+  document.querySelectorAll(".overlay").forEach((o) => o.remove());
   pickColors();
   showFirstPicker();
+  buildBoard();
 }
 
 // one-time setup
 const stripeThickness = 200;
 document.documentElement.style.setProperty("--stripe", stripeThickness + "px");
 
-for (let i = 0; i < 9; i++) {
-  const cell = document.createElement("div");
-  cell.className = "cell";
-  cell.addEventListener("click", () => onCellClick(i, cell));
-  gameWindow.appendChild(cell);
-}
-
-document.querySelector("#playAgain").addEventListener("click", startRound);
 
 startRound();

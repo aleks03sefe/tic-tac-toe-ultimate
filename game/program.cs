@@ -13,6 +13,8 @@ int turns = 0;
 app.MapPost("/first/{goesfirst:int}", (int goesFirst) =>
 {
     if (goesFirst != 0 && goesFirst != 1) return Results.BadRequest();
+    if (grid.Any(c => c != null)) return Results.Conflict();
+
 
     turns = goesFirst;
     return Results.Ok();
@@ -20,6 +22,8 @@ app.MapPost("/first/{goesfirst:int}", (int goesFirst) =>
 
 app.MapPost("api/click/{cell:int}", (int cell) =>
 {
+
+    if (cell < 0 || cell > 8) return Results.BadRequest();
 
     string symbol = turns % 2 == 0 ? "X" : "O";
 
@@ -36,6 +40,7 @@ app.MapPost("api/click/{cell:int}", (int cell) =>
         {
             winner = symbol;
             Console.WriteLine($"{symbol} wins!");
+            break;
         }
 
     }
