@@ -26,10 +26,11 @@ app.MapPost("api/click/{cell:int}", (int cell) =>
     if (cell < 0 || cell > 8) return Results.BadRequest();
 
     string symbol = turns % 2 == 0 ? "X" : "O";
+    string nextSymbol = turns % 2 == 0 ? "O" : "X";
 
     if (grid[cell] != null || winner != null)
     {
-        return Results.Json(new { symbol = grid[cell], winner });
+        return Results.Json(new { symbol = grid[cell], winner, nextSymbol = symbol });
     }
 
     grid[cell] = symbol;
@@ -47,8 +48,8 @@ app.MapPost("api/click/{cell:int}", (int cell) =>
 
     turns++;
 
-    Console.WriteLine($"Cell clicked: {cell}, symbol: {symbol}");
-    return Results.Json(new { symbol, winner });
+    Console.WriteLine($"Cell clicked: {cell}, symbol: {symbol}, nextSymbol: {nextSymbol} ");
+    return Results.Json(new { symbol, winner, nextSymbol });
 });
 
 app.MapPost("/api/reset", () =>

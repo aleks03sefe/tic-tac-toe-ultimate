@@ -41,7 +41,7 @@ body::before {
   width: 500px;
   height: 500px;
   margin-left: 200px;
-margin-top: 9%;
+  margin-top: 9%;
 
   border-radius: 20px;
   border: 8px solid black;
@@ -97,4 +97,18 @@ margin-top: 9%;
   cursor: pointer;
   border: 5px solid black;
   border-radius: 16px;
+}
+
+.next {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 12px;
+  font-size: 2rem;
+
+  padding: 5px;
+
+  background: blanchedalmond;
+  border-radius: 30px;
+  border: 5px solid black;
 }
