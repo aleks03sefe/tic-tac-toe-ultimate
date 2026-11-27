@@ -16,7 +16,7 @@ async function onCellClick(i, cell) {
   const res = await fetch(`/api/click/${i}`, { method: "POST" });
   const data = await res.json();
   cell.textContent = data.symbol ?? "";
-  nextSymbol.textContent = data.nextSymbol ?? "";
+  nextSymbol.textContent = data.next ?? "";
 
   if (data.winner) {
     showWinner(data.winner);
@@ -51,8 +51,8 @@ function showFirstPicker() {
   overlay.innerHTML = `
     <h1>Who goes first?</h1>
     <div class="choices">
-      <button data-goesfirst="0">X</button>
-      <button data-goesfirst="1">O</button>
+      <button data-first="X">X</button>
+      <button data-first="O">O</button>
     </div>`;
   gameWindow.appendChild(overlay);
 
@@ -64,12 +64,13 @@ function showFirstPicker() {
 
   overlay.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const res = await fetch(`/first/${btn.dataset.goesfirst}`, {
+      const res = await fetch(`api/first/${btn.dataset.first}`, {
         method: "POST",
       });
       if (res.ok) {
+        const data = await res.json();
         overlay.remove();
-        nextSymbol.textContent = btn.dataset.goesfirst === "0" ? "X" : "O";
+        nextSymbol.textContent = data.next;
         nextSymbolEl.style.display = "";
       }
     });

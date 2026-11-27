@@ -7,17 +7,15 @@ app.UseStaticFiles();
 string[] grid = new string[9];
 int[] winCondition = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 3, 6, 1, 4, 7, 2, 5, 8, 0, 4, 8, 6, 4, 2 };
 string? winner = null;
-int turns = 0;
+string current = "X";
 
-
-app.MapPost("/first/{goesfirst:int}", (int goesFirst) =>
+app.MapPost("/api/first/{player}", (string player) =>
 {
-    if (goesFirst != 0 && goesFirst != 1) return Results.BadRequest();
+    if (player != "X" && player != "O") return Results.BadRequest();
     if (grid.Any(c => c != null)) return Results.Conflict();
+    current = player;
 
-
-    turns = goesFirst;
-    return Results.Ok();
+    return Results.Json(new { next = current });
 });
 
 app.MapPost("api/click/{cell:int}", (int cell) =>
@@ -25,14 +23,13 @@ app.MapPost("api/click/{cell:int}", (int cell) =>
 
     if (cell < 0 || cell > 8) return Results.BadRequest();
 
-    string symbol = turns % 2 == 0 ? "X" : "O";
-    string nextSymbol = turns % 2 == 0 ? "O" : "X";
-
     if (grid[cell] != null || winner != null)
     {
-        return Results.Json(new { symbol = grid[cell], winner, nextSymbol = symbol });
+        return Results.Json(new { symbol = grid[cell], winner, next = current });
+
     }
 
+    string symbol = current;
     grid[cell] = symbol;
 
     for (int i = 0; i < winCondition.Length; i += 3)
@@ -46,16 +43,16 @@ app.MapPost("api/click/{cell:int}", (int cell) =>
 
     }
 
-    turns++;
+    current = current == "X" ? "O" : "X";
 
-    Console.WriteLine($"Cell clicked: {cell}, symbol: {symbol}, nextSymbol: {nextSymbol} ");
-    return Results.Json(new { symbol, winner, nextSymbol });
+    Console.WriteLine($"Cell clicked: {cell}, symbol: {symbol},  ");
+    return Results.Json(new { symbol, winner, next = current });
 });
 
 app.MapPost("/api/reset", () =>
 {
     Array.Clear(grid);
-    turns = 0;
+    current = "X";
     winner = null;
     return Results.Ok();
 });
