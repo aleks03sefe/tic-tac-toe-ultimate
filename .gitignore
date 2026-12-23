@@ -1,0 +1,7 @@
+*
+!.gitignore
+!TicTacToe/
+!TicTacToe/**
+TicTacToe/bin/
+TicTacToe/obj/
+
