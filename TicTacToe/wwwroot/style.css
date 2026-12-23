@@ -129,3 +129,100 @@ body::before {
   border-radius: 30px;
   border: 5px solid black;
 }
+
+.arena {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: white;
+  color: black;
+
+  box-sizing: border-box;
+  border-radius: inherit;
+  border: 8px solid black;
+}
+
+.fighter {
+  font-size: 8rem;
+  animation: enterLeft 0.4s 0.8s both;
+}
+.fighter.right {
+  animation-name: enterRight;
+}
+.vs {
+  font-size: 3rem;
+  animation: popIn 0.3s 1.2s both;
+}
+
+@keyframes enterLeft {
+  from {
+    transform: translateX(-400%);
+  }
+}
+@keyframes enterRight {
+  from {
+    transform: translateX(400%);
+  }
+}
+@keyframes popIn {
+  from {
+    transform: scale(0);
+  }
+}
+
+.player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  font-weight: bold;
+  border: 4px solid black;
+  border-radius: 50%;
+
+  box-sizing: border-box;
+  background: white;
+}
+
+.sword {
+  position: absolute;
+  top: 30px;
+  width: 70px;
+  height: 12px;
+  background: silver;
+  border: 3px solid black;
+  box-sizing: border-box;
+  opacity: 0; /* only visible while swinging */
+}
+
+.faceRight {
+  left: 100%;
+  transform-origin: left center;
+}
+.faceLeft {
+  right: 100%;
+  transform-origin: right center;
+}
+.hearts {
+  position: absolute;
+  top: 12px;
+  font-size: 3rem;
+  color: red;
+  -webkit-text-stroke: 3px black;
+  paint-order: stroke fill;
+}
+
+.topLeft {
+  left: 16px;
+}
+.topRight {
+  right: 16px;
+}
