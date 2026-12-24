@@ -10,6 +10,9 @@ nextSymbolEl.innerHTML = `Goes next: <span id="nextSymbol"></span> `;
 nextSymbolEl.style.display = "none";
 gameWindow.appendChild(nextSymbolEl);
 
+const description = document.querySelector(".description");
+gameWindow.appendChild(description);
+
 const nextSymbol = document.getElementById("nextSymbol");
 
 async function onCellClick(i, cell) {
@@ -23,10 +26,10 @@ async function onCellClick(i, cell) {
   }
 
   if (data.battle) {
-  startBattle(cell, data.attacker);
-  gameWindow.querySelector(".arena").dataset.cell = i;
-  return;
-}
+    startBattle(cell, data.attacker);
+    gameWindow.querySelector(".arena").dataset.cell = i;
+    return;
+  }
 }
 
 function startBattle(cell, attacker) {
@@ -35,9 +38,9 @@ function startBattle(cell, attacker) {
   const arena = document.createElement("div");
   arena.className = "arena";
   arena.innerHTML = `
-    <span class="fighter left">${attacker}</span>
+    <span class="fighter left">X</span>
     <span class="vs">VS</span>
-    <span class="fighter right">${cell.textContent}</span>`;
+    <span class="fighter right">O</span>`;
   gameWindow.appendChild(arena);
   nextSymbolEl.style.display = "none";
 
@@ -69,22 +72,40 @@ function startBattle(cell, attacker) {
         height: gameWindow.offsetHeight + "px",
       },
     ],
-    { duration: 600, delay: 200, easing: "cubic-bezier(.7,0,.2,1)", fill: "both" }
+    {
+      duration: 600,
+      delay: 200,
+      easing: "cubic-bezier(.7,0,.2,1)",
+      fill: "both",
+    },
   );
 
-    // shrink X, VS and O away, then start the fight
-  const shrinks = [...arena.children].map((el) =>
-    el.animate(
-      [{ transform: "scale(1)" }, { transform: "scale(0)" }],
-      { duration: 500, delay: 2000, fill: "forwards" }
-    ).finished
+  // shrink X, VS and O away, then start the fight
+  const shrinks = [...arena.children].map(
+    (el) =>
+      el.animate([{ transform: "scale(1)" }, { transform: "scale(0)" }], {
+        duration: 500,
+        delay: 2000,
+        fill: "forwards",
+      }).finished,
   );
 
   Promise.all(shrinks).then(() => startFight(arena));
-} 
+}
 
 const keys = new Set();
-const moveKeys = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "Enter"];
+const moveKeys = [
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "ArrowUp",
+  "ArrowLeft",
+  "ArrowDown",
+  "ArrowRight",
+  "Space",
+  "Enter",
+];
 
 window.addEventListener("keydown", (e) => {
   if (!moveKeys.includes(e.code)) return;
@@ -101,8 +122,8 @@ function startFight(arena) {
   const speed = 400;
   const jumpPower = 900;
   const gravity = 2500;
-  const reach = 70;      // sword length
-  const cooldown = 500;  // milliseconds between swings
+  const reach = 70; // sword length
+  const cooldown = 500; // milliseconds between swings
   const knockback = 60;
 
   let over = false;
@@ -123,14 +144,34 @@ function startFight(arena) {
     arena.appendChild(hearts);
 
     return {
-      symbol, el, sword, hearts, x, left, right, jump, attack,
-      height: 0, velocity: 0, lives: 3, readyAt: 0, attackHeld: false,
+      symbol,
+      el,
+      sword,
+      hearts,
+      x,
+      left,
+      right,
+      jump,
+      attack,
+      height: 0,
+      velocity: 0,
+      lives: 3,
+      readyAt: 0,
+      attackHeld: false,
+      invincibleUntil: 0,
     };
   }
 
   const players = [
     makePlayer("X", 50, "KeyA", "KeyD", "KeyW", "Space"),
-    makePlayer("O", arena.clientWidth - size - 50, "ArrowLeft", "ArrowRight", "ArrowUp", "Enter"),
+    makePlayer(
+      "O",
+      arena.clientWidth - size - 50,
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "Enter",
+    ),
   ];
 
   const clamp = (x) => Math.max(0, Math.min(x, arena.clientWidth - size));
@@ -143,19 +184,29 @@ function startFight(arena) {
     p.sword.animate(
       [
         { opacity: 1, transform: `rotate(${-70 * dir}deg)` },
-        { opacity: 1, transform: `rotate(${40 * dir}deg)` },
+        { opacity: 1, transform: `rotate(${0}deg)` },
       ],
-      { duration: 200, easing: "ease-out" }
+      { duration: 200, easing: "ease-out" },
     );
 
     const gap = Math.abs(enemy.x - p.x) - size;
-    const sameLevel = Math.abs(enemy.height - p.height) < size;
+    const sameLevel = Math.abs(enemy.height - p.height) < 46; // the blade has to touch their square
+
     if (gap > reach || !sameLevel) return; // missed
+    if (now < enemy.invincibleUntil) return; // can't be hurt yet
+
+    enemy.invincibleUntil = now + 1000; // 1 second of safety
 
     enemy.lives--;
     enemy.hearts.textContent = "♥".repeat(enemy.lives);
     enemy.x = clamp(enemy.x + dir * knockback);
-    enemy.el.animate([{ background: "red" }, { background: "white" }], { duration: 300 });
+    enemy.el.animate([{ background: "red" }, { background: "white" }], {
+      duration: 300,
+    });
+    enemy.el.animate(
+      [{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }],
+      { duration: 250, iterations: 4 }, // 4 fades = 1 second
+    );
 
     if (enemy.lives === 0) {
       over = true;
@@ -174,7 +225,10 @@ function startFight(arena) {
     const [a, b] = p1.x <= p2.x ? [p1, p2] : [p2, p1];
     if (b.x - a.x >= size) return; // not touching
 
-    a.x = Math.max(0, Math.min((a.x + b.x - size) / 2, arena.clientWidth - size * 2));
+    a.x = Math.max(
+      0,
+      Math.min((a.x + b.x - size) / 2, arena.clientWidth - size * 2),
+    );
     b.x = a.x + size;
   }
 
@@ -233,17 +287,28 @@ async function endBattle(arena, symbol) {
   // bring the other cells back
   cells.forEach((c) => {
     c.getAnimations().forEach((a) => a.cancel());
-    if (c !== cell) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+    if (c !== cell)
+      c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
   });
 
   // shrink the arena back into the won square
   arena.innerHTML = "";
   await arena.animate(
     [
-      { left: "-8px", top: "-8px", width: gameWindow.offsetWidth + "px", height: gameWindow.offsetHeight + "px" },
-      { left: cell.offsetLeft + "px", top: cell.offsetTop + "px", width: cell.offsetWidth + "px", height: cell.offsetHeight + "px" },
+      {
+        left: "-8px",
+        top: "-8px",
+        width: gameWindow.offsetWidth + "px",
+        height: gameWindow.offsetHeight + "px",
+      },
+      {
+        left: cell.offsetLeft + "px",
+        top: cell.offsetTop + "px",
+        width: cell.offsetWidth + "px",
+        height: cell.offsetHeight + "px",
+      },
     ],
-    { duration: 500, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }
+    { duration: 500, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" },
   ).finished;
 
   arena.remove();
